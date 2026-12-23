@@ -1,5 +1,10 @@
+
 pipeline {
     agent any
+
+    environment {
+        DOCKER_IMAGE = 'sandy3722/employee-management'
+    }
 
     stages {
         stage('Checkout') {
@@ -14,6 +19,38 @@ pipeline {
                 sh './mvnw clean verify'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build \
+                      -t ${DOCKER_IMAGE}:${BUILD_NUMBER} \
+                      -t ${DOCKER_IMAGE}:latest .
+                '''
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login \
+                          -u "$DOCKER_USER" --password-stdin
+
+                        docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}
+                        docker push ${DOCKER_IMAGE}:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -26,11 +63,11 @@ pipeline {
         }
 
         success {
-            echo 'BUILD SUCCESSFUL!'
+            echo 'BUILD AND DOCKER PUSH SUCCESSFUL!'
         }
 
         failure {
-            echo 'BUILD FAILED! Check the console output.'
+            echo 'PIPELINE FAILED! Check the console output.'
         }
     }
 }

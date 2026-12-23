@@ -59,11 +59,13 @@ pipeline {
                   testResults: 'target/surefire-reports/*.xml'
 
             archiveArtifacts allowEmptyArchive: true,
-                             artifacts: 'target/*.jar'
+                             artifacts: 'target/*.jar',
+                             fingerprint: true
         }
 
         success {
             echo 'BUILD AND DOCKER PUSH SUCCESSFUL!'
+            echo 'JAR ARTIFACT ARCHIVED SUCCESSFULLY!'
         }
 
         failure {

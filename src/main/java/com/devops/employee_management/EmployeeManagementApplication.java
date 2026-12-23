@@ -7,6 +7,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class EmployeeManagementApplication {
 
 	public static void main(String[] args) {
+
+		System.out.println("==================================");
+		System.out.println("Employee Management Application");
+		System.out.println("Application started successfully!");
+		System.out.println("==================================");
 		SpringApplication.run(EmployeeManagementApplication.class, args);
 	}
 
